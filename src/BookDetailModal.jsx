@@ -1,6 +1,6 @@
 import React from 'react';
 import BookCover from './BookCover';
-import { X, BookOpen, Calendar, Building, Hash, Globe, Bookmark, Copy, Plus, Minus, ExternalLink, User, Users } from 'lucide-react';
+import { X, BookOpen, Calendar, Building, Hash, Globe, Copy, Plus, Minus, ExternalLink, User, Users } from 'lucide-react';
 import { getMdtCategory } from '../services/mdtClassification';
 import { extractIndividualAuthors } from '../services/bookApi';
 import { changeBookCount } from '../services/storage';
@@ -68,16 +68,6 @@ export default function BookDetailModal({ book, onClose, onDelete, onRefresh, on
 
             {/* Main Info */}
             <div className="flex-1 text-center sm:text-left space-y-2">
-              {/* MDT Genre Tag */}
-              <div>
-                <span
-                  className={`inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-1 rounded-md border ${mdtCategory.badgeBg}`}
-                >
-                  <Bookmark className="w-3.5 h-3.5" />
-                  MDT Třída {mdtCategory.code}: {mdtCategory.name}
-                </span>
-              </div>
-
               <h3 className="text-xl font-bold text-slate-900 leading-tight">{book.title}</h3>
 
               {/* Clickable Author or Authors */}

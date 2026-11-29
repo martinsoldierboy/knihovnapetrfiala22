@@ -155,13 +155,6 @@ export default function BookList({
           <div>
             {/* Header Tags */}
             <div className="mb-1.5 flex flex-wrap items-center gap-1.5">
-              <span
-                className={`inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-md border ${mdtCategory.badgeBg}`}
-              >
-                <Tag className="w-3 h-3" />
-                MDT {mdtCategory.code}
-              </span>
-
               {bookCount > 1 ? (
                 <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 border border-amber-300 shadow-xs">
                   <Copy className="w-3 h-3" />
