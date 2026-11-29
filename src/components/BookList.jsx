@@ -25,7 +25,7 @@ export default function BookList({
 
   // Author statistics for chips and quick browsing
   const authorStats = useMemo(() => {
-    return getAuthorStatistics(books);
+    return getAuthorStatistics(books).sort((a, b) => a.name.localeCompare(b.name, 'cs'));
   }, [books]);
 
   // Filtered author chips when user searches in author input
@@ -85,13 +85,7 @@ export default function BookList({
       }
     }
 
-    return Array.from(map.entries()).sort((a, b) => {
-      // Sort by book count desc, then name asc
-      if (b[1].length !== a[1].length) {
-        return b[1].length - a[1].length;
-      }
-      return a[0].localeCompare(b[0], 'cs');
-    });
+    return Array.from(map.entries()).sort((a, b) => a[0].localeCompare(b[0], 'cs'));
   }, [filteredBooks, isGroupedByAuthor]);
 
   const handleFileUpload = (event) => {
@@ -542,7 +536,7 @@ export default function BookList({
                   )}
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                   {authorBookList.map((book) => renderBookCard(book))}
                 </div>
               </div>
@@ -550,7 +544,7 @@ export default function BookList({
           })}
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {filteredBooks.map((book) => renderBookCard(book))}
         </div>
       )}
