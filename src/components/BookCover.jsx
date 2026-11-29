@@ -1,73 +1,65 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { fetchCoverImageFallback, normalizeObalkyCoverUrl, normalizeToIsbn13 } from '../services/bookApi';
+import React, { useEffect, useState } from 'react';
+import { fetchCoverFromObalkyKnih, fetchFromGoogleBooks, normalizeObalkyCoverUrl, normalizeToIsbn13 } from '../services/bookApi';
 
 export default function BookCover({ book, placeholder }) {
-  const isbn = String(book.isbn ?? '');
-  const cnb = book.cnb || '';
-  const title = book.title || '';
-  const savedCover = normalizeObalkyCoverUrl(book.coverImage);
-
-  return (
-    <CoverImage
-      key={JSON.stringify([isbn, cnb, title, savedCover])}
-      isbn={isbn}
-      cnb={cnb}
-      title={title}
-      savedCover={savedCover}
-      placeholder={placeholder}
-    />
-  );
+  return <CoverImage key={JSON.stringify([book.isbn, book.cnb, book.title, book.coverImage])} book={book} placeholder={placeholder} />;
 }
 
-function CoverImage({ isbn, cnb, title, savedCover, placeholder }) {
-  const cleanIsbn = normalizeToIsbn13(isbn);
-  const openLibraryCover = /^97[89]\d{10}$/.test(cleanIsbn)
-    ? `https://covers.openlibrary.org/b/isbn/${cleanIsbn}-M.jpg?default=false`
+function CoverImage({ book, placeholder }) {
+  const isbn = normalizeToIsbn13(String(book.isbn ?? ''));
+  const saved = normalizeObalkyCoverUrl(book.coverImage);
+  const savedImage = saved && !/obalkyknih\.cz\/view(?:\?|$)/i.test(saved) ? saved : null;
+  const openLibrary = /^97[89]\d{10}$/.test(isbn)
+    ? `https://covers.openlibrary.org/b/isbn/${isbn}-M.jpg?default=false`
     : null;
-  const [src, setSrc] = useState(savedCover || openLibraryCover);
-  const [lookup, setLookup] = useState(false);
-  const placeholderRef = useRef(null);
+  const [src, setSrc] = useState(savedImage || openLibrary);
+  const [stage, setStage] = useState(savedImage ? 0 : 1);
 
   useEffect(() => {
-    if (src || lookup || !placeholderRef.current) return;
-
-    const observer = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) {
-        observer.disconnect();
-        setLookup(true);
-      }
-    }, { rootMargin: '150px' });
-
-    observer.observe(placeholderRef.current);
-    return () => observer.disconnect();
-  }, [src, lookup]);
-
-  useEffect(() => {
-    if (!lookup) return;
-
+    if (src || stage !== 2) return;
     let active = true;
-    fetchCoverImageFallback(isbn, title, cnb).then(cover => {
-      if (active && cover && cover !== savedCover) setSrc(cover);
-    });
-
+    async function findCover() {
+      const obalky = await fetchCoverFromObalkyKnih(isbn, book.cnb);
+      if (!active) return;
+      if (obalky?.coverUrl && obalky.coverUrl !== savedImage) {
+        setSrc(obalky.coverUrl);
+      } else {
+        setStage(3);
+      }
+    }
+    findCover();
     return () => { active = false; };
-  }, [lookup, isbn, title, cnb, savedCover]);
+  }, [src, stage, isbn, book.cnb, savedImage]);
 
-  if (!src) return <div ref={placeholderRef} className="w-full h-full">{placeholder}</div>;
+  useEffect(() => {
+    if (src || stage !== 3) return;
+    let active = true;
+    async function findCover() {
+      const result = isbn ? await fetchFromGoogleBooks(isbn) : null;
+      const byTitle = !result?.coverImage && book.title ? await fetchFromGoogleBooks(book.title) : null;
+      if (active) {
+        setSrc(result?.coverImage || byTitle?.coverImage || null);
+        setStage(4);
+      }
+    }
+    findCover();
+    return () => { active = false; };
+  }, [src, stage, isbn, book.title]);
 
-  return (
-    <img
-      key={src}
-      src={src}
-      alt={title ? `Obálka knihy ${title}` : 'Obálka knihy'}
-      className="w-full h-full object-cover"
-      loading="lazy"
-      onLoad={event => {
-        if (event.currentTarget.naturalWidth <= 1) {
-          setSrc(src === savedCover && src !== openLibraryCover ? openLibraryCover : null);
-        }
-      }}
-      onError={() => setSrc(src === savedCover && src !== openLibraryCover ? openLibraryCover : null)}
-    />
-  );
+  useEffect(() => {
+    if (!src && stage === 1) setStage(2);
+  }, [src, stage]);
+
+  const handleError = () => {
+    if (stage === 0) {
+      setSrc(openLibrary);
+      setStage(1);
+    } else {
+      setSrc(null);
+      setStage(stage === 1 ? 2 : stage === 2 ? 3 : 4);
+    }
+  };
+
+  if (!src) return placeholder;
+  return <img src={src} alt={book.title ? `Obálka knihy ${book.title}` : 'Obálka knihy'} className="w-full h-full object-contain" loading="lazy" onError={handleError} onLoad={event => { if (event.currentTarget.naturalWidth <= 1) handleError(); }} />;
 }

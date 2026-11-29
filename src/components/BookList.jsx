@@ -134,25 +134,15 @@ export default function BookList({
       <div
         key={book.id}
         onClick={() => onSelectBook(book)}
-        className={`bg-white rounded-xl border border-slate-200 p-4 shadow-sm hover:shadow-md transition duration-200 cursor-pointer flex gap-4 group relative overflow-hidden ${mdtCategory.cardBorder}`}
+        className="bg-white rounded-xl border-2 p-4 shadow-sm hover:shadow-md transition duration-200 cursor-pointer flex gap-4 group relative overflow-hidden"
+        style={{ borderColor: mdtCategory.hex }}
       >
-        {/* MDT Color Bar Left */}
-        <div
-          className="absolute left-0 top-0 bottom-0 w-1.5"
-          style={{ backgroundColor: mdtCategory.hex }}
-        ></div>
-
-        {/* Cover Image */}
         <div className="w-20 h-28 bg-slate-100 rounded border border-slate-200 overflow-hidden flex-shrink-0 flex items-center justify-center relative">
-          <BookCover
-            book={book}
-            placeholder={
-              <div className="w-full h-full flex items-center justify-center bg-slate-50 text-slate-300">
-                <BookOpen className="w-8 h-8" />
-              </div>
-            }
-          />
-
+          <BookCover book={book} placeholder={
+            <div className="w-full h-full flex items-center justify-center bg-slate-50 text-slate-300">
+              <BookOpen className="w-8 h-8" />
+            </div>
+          } />
           {bookCount > 1 && (
             <span className="absolute top-1 left-1 bg-amber-500 text-white text-[10px] font-extrabold px-1.5 py-0.5 rounded shadow">
               {bookCount}×
@@ -165,13 +155,6 @@ export default function BookList({
           <div>
             {/* Header Tags */}
             <div className="mb-1.5 flex flex-wrap items-center gap-1.5">
-              <span
-                className={`inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-md border ${mdtCategory.badgeBg}`}
-              >
-                <Tag className="w-3 h-3" />
-                MDT {mdtCategory.code}
-              </span>
-
               {bookCount > 1 ? (
                 <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 border border-amber-300 shadow-xs">
                   <Copy className="w-3 h-3" />
