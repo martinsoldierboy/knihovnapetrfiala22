@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import BookCover from './BookCover';
 import { Search, Trash2, Download, Upload, BookOpen, ChevronRight, ArrowLeft, Info, PlusCircle, Filter, Tag, Copy, Plus, Minus, User, Users, Layers, X, Sparkles } from 'lucide-react';
 import { exportBooksToJson, importBooksFromJson, changeBookCount } from '../services/storage';
 import { getMdtCategory, MDT_CLASSES } from '../services/mdtClassification';
@@ -149,23 +150,14 @@ export default function BookList({
 
         {/* Cover Image */}
         <div className="w-20 h-28 bg-slate-100 rounded border border-slate-200 overflow-hidden flex-shrink-0 flex items-center justify-center relative">
-          {book.coverImage ? (
-            <img
-              src={book.coverImage}
-              alt={book.title}
-              className="w-full h-full object-cover"
-              onError={(e) => {
-                e.target.style.display = 'none';
-                e.target.nextSibling.style.display = 'flex';
-              }}
-            />
-          ) : null}
-          <div
-            className="w-full h-full flex items-center justify-center bg-slate-50 text-slate-300"
-            style={{ display: book.coverImage ? 'none' : 'flex' }}
-          >
-            <BookOpen className="w-8 h-8" />
-          </div>
+          <BookCover
+            book={book}
+            placeholder={
+              <div className="w-full h-full flex items-center justify-center bg-slate-50 text-slate-300">
+                <BookOpen className="w-8 h-8" />
+              </div>
+            }
+          />
 
           {bookCount > 1 && (
             <span className="absolute top-1 left-1 bg-amber-500 text-white text-[10px] font-extrabold px-1.5 py-0.5 rounded shadow">

@@ -1,4 +1,5 @@
 import React from 'react';
+import BookCover from './BookCover';
 import { X, BookOpen, Calendar, Building, Hash, Tag, Globe, Bookmark, Copy, Plus, Minus, ExternalLink, User, Users } from 'lucide-react';
 import { getMdtCategory } from '../services/mdtClassification';
 import { extractIndividualAuthors } from '../services/bookApi';
@@ -49,24 +50,15 @@ export default function BookDetailModal({ book, onClose, onDelete, onRefresh, on
           <div className="flex flex-col sm:flex-row gap-6 items-center sm:items-start">
             {/* Book Cover */}
             <div className="w-32 h-44 flex-shrink-0 bg-slate-100 rounded-lg overflow-hidden border border-slate-200 shadow-sm flex items-center justify-center relative">
-              {book.coverImage ? (
-                <img
-                  src={book.coverImage}
-                  alt={book.title}
-                  className="w-full h-full object-cover"
-                  onError={(e) => {
-                    e.target.style.display = 'none';
-                    e.target.nextSibling.style.display = 'flex';
-                  }}
-                />
-              ) : null}
-              <div
-                className="text-center p-3 text-slate-400 text-xs w-full h-full flex flex-col items-center justify-center bg-slate-50"
-                style={{ display: book.coverImage ? 'none' : 'flex' }}
-              >
-                <BookOpen className="w-10 h-10 mx-auto mb-1 opacity-40" />
-                Obálka nedostupná
-              </div>
+              <BookCover
+                book={book}
+                placeholder={
+                  <div className="text-center p-3 text-slate-400 text-xs w-full h-full flex flex-col items-center justify-center bg-slate-50">
+                    <BookOpen className="w-10 h-10 mx-auto mb-1 opacity-40" />
+                    Obálka nedostupná
+                  </div>
+                }
+              />
               {bookCount > 1 && (
                 <span className="absolute top-1 left-1 bg-amber-500 text-white text-xs font-black px-2 py-0.5 rounded shadow">
                   {bookCount}×
